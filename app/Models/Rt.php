@@ -22,4 +22,9 @@ class Rt extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    public function fasilitas(): HasMany
+    {
+        return $this->hasMany(Fasilitas::class);
+    }
 }

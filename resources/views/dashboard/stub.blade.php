@@ -22,6 +22,13 @@
             — Role aktif: <span class="badge">{{ $user->role }}</span>
         </p>
 
+        @if ($user->role === 'admin')
+            <p style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                <a href="{{ route('admin.jenis-fasilitas.index') }}" style="color: #0f766e; font-weight: 600;">Kelola Jenis Fasilitas</a>
+                <a href="{{ route('admin.fasilitas.index') }}" style="color: #0f766e; font-weight: 600;">Kelola Master Fasilitas</a>
+            </p>
+        @endif
+
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit">Logout</button>

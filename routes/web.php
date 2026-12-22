@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\FasilitasController;
+use App\Http\Controllers\Admin\JenisFasilitasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use Illuminate\Support\Facades\Auth;
@@ -38,6 +40,16 @@ Route::middleware(['auth', 'role:kades'])->group(function (): void {
     Route::get('/kades/dashboard', [DashboardController::class, 'kades'])->name('kades.dashboard');
 });
 
-Route::middleware(['auth', 'role:admin'])->group(function (): void {
-    Route::get('/admin/dashboard', [DashboardController::class, 'admin'])->name('admin.dashboard');
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+
+    Route::resource('jenis-fasilitas', JenisFasilitasController::class)
+        ->parameters(['jenis-fasilitas' => 'jenisFasilitas'])
+        ->except(['show']);
+
+    Route::get('/fasilitas/template-csv', [FasilitasController::class, 'downloadTemplate'])->name('fasilitas.template');
+    Route::post('/fasilitas/import', [FasilitasController::class, 'import'])->name('fasilitas.import');
+    Route::resource('fasilitas', FasilitasController::class)
+        ->parameters(['fasilitas' => 'fasilitas'])
+        ->except(['show']);
 });
