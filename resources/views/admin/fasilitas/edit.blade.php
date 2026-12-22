@@ -51,13 +51,14 @@
             </div>
 
             <div class="form-group">
-                <label for="latitude">Latitude (Opsional)</label>
-                <input id="latitude" type="number" step="0.0000001" name="latitude" value="{{ old('latitude', $fasilitas->latitude) }}">
-            </div>
-
-            <div class="form-group">
-                <label for="longitude">Longitude (Opsional)</label>
-                <input id="longitude" type="number" step="0.0000001" name="longitude" value="{{ old('longitude', $fasilitas->longitude) }}">
+                <label>Titik Lokasi Peta (Opsional)</label>
+                <x-map-picker
+                    lat-name="latitude"
+                    lng-name="longitude"
+                    :lat-value="old('latitude', $fasilitas->latitude)"
+                    :lng-value="old('longitude', $fasilitas->longitude)"
+                    :required="false"
+                />
             </div>
 
             <div class="form-group">

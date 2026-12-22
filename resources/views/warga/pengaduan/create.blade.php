@@ -86,21 +86,14 @@
         {{-- Blok 3: Pilih Titik Peta --}}
         <div class="card">
             <h2>Blok 3: Pilih Titik Peta (Koordinat Lokasi)</h2>
-            <p style="font-size: 0.875rem; color: #475569; margin-top: 0;">
-                Masukkan koordinat lokasi kerusakan (pemilih titik peta Leaflet interaktif akan ditambahkan pada tahap berikutnya).
-            </p>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem;">
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label for="latitude">Latitude</label>
-                    <input id="latitude" type="number" step="0.0000001" name="latitude" value="{{ old('latitude', '-3.8123450') }}" required>
-                </div>
-
-                <div class="form-group" style="margin-bottom: 0;">
-                    <label for="longitude">Longitude</label>
-                    <input id="longitude" type="number" step="0.0000001" name="longitude" value="{{ old('longitude', '114.7654320') }}" required>
-                </div>
-            </div>
+            <x-map-picker
+                lat-name="latitude"
+                lng-name="longitude"
+                :lat-value="old('latitude', '-3.8123450')"
+                :lng-value="old('longitude', '114.7654320')"
+                :required="true"
+            />
         </div>
 
         <div style="display: flex; gap: 0.75rem;">

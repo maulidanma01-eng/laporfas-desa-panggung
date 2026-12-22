@@ -7,25 +7,25 @@
             ['label' => 'Beranda', 'route' => 'warga.dashboard', 'active' => 'warga.dashboard'],
             ['label' => 'Buat Pengaduan', 'route' => 'warga.pengaduan.create', 'active' => 'warga.pengaduan.create'],
             ['label' => 'Status Laporan Saya', 'route' => 'warga.pengaduan.index', 'active' => ['warga.pengaduan.index', 'warga.pengaduan.show']],
-            ['label' => 'Peta Kerusakan', 'route' => null],
+            ['label' => 'Peta Kerusakan', 'route' => 'peta.index', 'active' => 'peta.index'],
         ],
         'rt' => [
             ['label' => 'Dashboard', 'route' => 'rt.dashboard', 'active' => 'rt.dashboard'],
             ['label' => 'Verifikasi Masuk', 'route' => 'rt.verifikasi.index', 'active' => 'rt.verifikasi.*'],
             ['label' => 'Data Fasilitas', 'route' => null],
-            ['label' => 'Peta Kerusakan', 'route' => null],
+            ['label' => 'Peta Kerusakan', 'route' => 'peta.index', 'active' => 'peta.index'],
         ],
         'kadus' => [
             ['label' => 'Dashboard', 'route' => 'kadus.dashboard', 'active' => 'kadus.dashboard'],
             ['label' => 'Verifikasi Masuk', 'route' => 'kadus.verifikasi.index', 'active' => 'kadus.verifikasi.*'],
             ['label' => 'Rekap RT', 'route' => null],
-            ['label' => 'Peta Kerusakan', 'route' => null],
+            ['label' => 'Peta Kerusakan', 'route' => 'peta.index', 'active' => 'peta.index'],
         ],
         'kades' => [
             ['label' => 'Dashboard', 'route' => 'kades.dashboard', 'active' => 'kades.dashboard'],
             ['label' => 'Persetujuan & Penanganan', 'route' => 'kades.penanganan.index', 'active' => ['kades.penanganan.index', 'kades.penanganan.show']],
             ['label' => 'Monitoring Laporan', 'route' => 'kades.monitoring.index', 'active' => 'kades.monitoring.index'],
-            ['label' => 'Peta Kerusakan', 'route' => null],
+            ['label' => 'Peta Kerusakan', 'route' => 'peta.index', 'active' => 'peta.index'],
             ['label' => 'Ekspor', 'route' => null],
         ],
         'admin' => [
@@ -34,7 +34,7 @@
             ['label' => 'Master Fasilitas', 'route' => 'admin.fasilitas.index', 'active' => ['admin.fasilitas.*', 'admin.jenis-fasilitas.*']],
             ['label' => 'Kelola Pengguna', 'route' => null],
             ['label' => 'Semua Pengaduan', 'route' => 'admin.pengaduan.index', 'active' => 'admin.pengaduan.*'],
-            ['label' => 'Peta Kerusakan', 'route' => null],
+            ['label' => 'Peta Kerusakan', 'route' => 'peta.index', 'active' => 'peta.index'],
             ['label' => 'Ekspor', 'route' => null],
         ],
     ];
@@ -47,6 +47,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', $title ?? 'Dashboard') - LaporFas Desa Panggung</title>
+    @stack('styles')
     <style>
         :root {
             --primary: #0f766e;
@@ -382,5 +383,6 @@
             backdrop.classList.toggle('is-open', open);
         }
     </script>
+    @stack('scripts')
 </body>
 </html>

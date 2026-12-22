@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Kades\PenangananController as KadesPenangananController;
 use App\Http\Controllers\Kadus\VerifikasiController as KadusVerifikasiController;
+use App\Http\Controllers\PetaController;
 use App\Http\Controllers\Rt\VerifikasiController as RtVerifikasiController;
 use App\Http\Controllers\Warga\PengaduanController as WargaPengaduanController;
 use Illuminate\Support\Facades\Auth;
@@ -28,6 +29,10 @@ Route::middleware('guest')->group(function (): void {
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+Route::get('/peta-kerusakan', [PetaController::class, 'index'])
+    ->middleware(['auth', 'role:warga,rt,kadus,kades,admin'])
+    ->name('peta.index');
 
 Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function (): void {
     Route::get('/dashboard', [DashboardController::class, 'warga'])->name('dashboard');
