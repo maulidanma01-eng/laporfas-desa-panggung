@@ -6,16 +6,43 @@
     <div class="card">
         <div class="flex-between">
             <h1>Semua Pengaduan Masyarakat</h1>
-            <form method="GET" action="{{ route('admin.pengaduan.index') }}" style="display: flex; gap: 0.5rem; align-items: center;">
-                <select name="status" style="max-width: 220px;">
-                    <option value="">-- Semua Status --</option>
-                    @foreach (\App\Models\Pengaduan::STATUS_LABELS as $key => $label)
-                        <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
-                    @endforeach
-                </select>
-                <button type="submit" class="btn btn-secondary">Filter</button>
-            </form>
+            <a href="{{ route('laporan.index', request()->only(['jenis_fasilitas_id', 'dusun_id', 'status'])) }}" class="btn btn-secondary btn-sm">Buka Laporan &amp; Ekspor</a>
         </div>
+
+        <form method="GET" action="{{ route('admin.pengaduan.index') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.65rem; margin-bottom: 1rem;">
+            <select name="jenis_fasilitas_id">
+                <option value="">-- Semua Jenis Fasilitas --</option>
+                @foreach ($jenisList as $jenis)
+                    <option value="{{ $jenis->id }}" @selected(request('jenis_fasilitas_id') == $jenis->id)>{{ $jenis->nama_jenis }}</option>
+                @endforeach
+            </select>
+
+            <select name="dusun_id">
+                <option value="">-- Semua Dusun --</option>
+                @foreach ($dusunList as $dusun)
+                    <option value="{{ $dusun->id }}" @selected(request('dusun_id') == $dusun->id)>{{ $dusun->nama_dusun }}</option>
+                @endforeach
+            </select>
+
+            <select name="rt_id">
+                <option value="">-- Semua RT --</option>
+                @foreach ($rtList as $rt)
+                    <option value="{{ $rt->id }}" @selected(request('rt_id') == $rt->id)>{{ $rt->dusun->nama_dusun ?? '-' }} / RT {{ $rt->nomor_rt }}</option>
+                @endforeach
+            </select>
+
+            <select name="status">
+                <option value="">-- Semua Status --</option>
+                @foreach (\App\Models\Pengaduan::STATUS_LABELS as $key => $label)
+                    <option value="{{ $key }}" @selected(request('status') === $key)>{{ $label }}</option>
+                @endforeach
+            </select>
+
+            <div style="display: flex; gap: 0.5rem;">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="{{ route('admin.pengaduan.index') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
 
         <table>
             <thead>
@@ -42,7 +69,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7">Belum ada laporan pengaduan.</td>
+                        <td colspan="7">Tidak ada laporan pengaduan yang sesuai filter.</td>
                     </tr>
                 @endforelse
             </tbody>

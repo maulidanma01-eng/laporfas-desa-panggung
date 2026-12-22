@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Fasilitas;
 use App\Models\Pengaduan;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -93,14 +95,25 @@ class DashboardController extends Controller
 
     public function admin(Request $request): View
     {
-        return $this->renderStub($request, 'Dashboard Admin');
-    }
+        $statusCounts = Pengaduan::selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
-    private function renderStub(Request $request, string $title): View
-    {
-        return view('dashboard.stub', [
-            'title' => $title,
+        $keparahanCounts = Pengaduan::selectRaw('tingkat_keparahan, count(*) as total')
+            ->groupBy('tingkat_keparahan')
+            ->pluck('total', 'tingkat_keparahan');
+
+        return view('admin.dashboard', [
+            'title' => 'Dashboard Admin',
             'user' => $request->user(),
+            'totalFasilitas' => Fasilitas::count(),
+            'totalPengaduan' => Pengaduan::count(),
+            'totalPengguna' => User::count(),
+            'statusCounts' => $statusCounts,
+            'keparahanCounts' => $keparahanCounts,
+            'antreanRt' => (int) ($statusCounts['diterima'] ?? 0) + (int) ($statusCounts['verifikasi_rt'] ?? 0),
+            'antreanKadus' => (int) ($statusCounts['verifikasi_kadus'] ?? 0),
+            'antreanKades' => (int) ($statusCounts['terverifikasi'] ?? 0) + (int) ($statusCounts['diproses'] ?? 0),
         ]);
     }
 }

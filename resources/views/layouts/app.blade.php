@@ -26,16 +26,16 @@
             ['label' => 'Persetujuan & Penanganan', 'route' => 'kades.penanganan.index', 'active' => ['kades.penanganan.index', 'kades.penanganan.show']],
             ['label' => 'Monitoring Laporan', 'route' => 'kades.monitoring.index', 'active' => 'kades.monitoring.index'],
             ['label' => 'Peta Kerusakan', 'route' => 'peta.index', 'active' => 'peta.index'],
-            ['label' => 'Ekspor', 'route' => null],
+            ['label' => 'Ekspor', 'route' => 'laporan.index', 'active' => 'laporan.*'],
         ],
         'admin' => [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
-            ['label' => 'Master Wilayah', 'route' => null],
+            ['label' => 'Master Wilayah', 'route' => 'admin.wilayah.index', 'active' => 'admin.wilayah.*'],
             ['label' => 'Master Fasilitas', 'route' => 'admin.fasilitas.index', 'active' => ['admin.fasilitas.*', 'admin.jenis-fasilitas.*']],
-            ['label' => 'Kelola Pengguna', 'route' => null],
+            ['label' => 'Kelola Pengguna', 'route' => 'admin.users.index', 'active' => 'admin.users.*'],
             ['label' => 'Semua Pengaduan', 'route' => 'admin.pengaduan.index', 'active' => 'admin.pengaduan.*'],
             ['label' => 'Peta Kerusakan', 'route' => 'peta.index', 'active' => 'peta.index'],
-            ['label' => 'Ekspor', 'route' => null],
+            ['label' => 'Ekspor', 'route' => 'laporan.index', 'active' => 'laporan.*'],
         ],
     ];
 
