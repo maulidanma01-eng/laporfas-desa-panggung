@@ -155,13 +155,17 @@
             font-weight: 600;
         }
         .app-shell {
-            display: flex;
             min-height: 100vh;
         }
         /* Sidebar */
         .sidebar {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
             width: 264px;
-            flex-shrink: 0;
+            height: 100vh;
+            height: 100dvh;
             background: var(--sidebar-bg);
             color: var(--sidebar-text);
             display: flex;
@@ -171,6 +175,7 @@
             border-right: 1px solid rgba(255, 255, 255, 0.08);
         }
         .sidebar-brand {
+            flex-shrink: 0;
             padding: 1.1rem 1.15rem;
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
@@ -221,6 +226,7 @@
         .sidebar-nav {
             padding: 0.85rem 0.75rem;
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -299,6 +305,7 @@
             border-radius: 9999px;
         }
         .sidebar-footer {
+            flex-shrink: 0;
             background: var(--sidebar-footer);
             border-top: 1px solid rgba(255, 255, 255, 0.1);
             padding: 0.85rem 0.9rem;
@@ -353,7 +360,9 @@
         }
         /* Main Area & Topbar */
         .main-area {
-            flex: 1;
+            padding-left: 264px;
+            min-height: 100vh;
+            width: 100%;
             min-width: 0;
             display: flex;
             flex-direction: column;
@@ -661,11 +670,8 @@
         }
 
         @media (max-width: 860px) {
+            .main-area { padding-left: 0; }
             .sidebar {
-                position: fixed;
-                top: 0;
-                bottom: 0;
-                left: 0;
                 transform: translateX(-100%);
             }
             .sidebar.is-open { transform: translateX(0); }
@@ -681,6 +687,7 @@
 
         @media print {
             .sidebar, .topbar, .sidebar-backdrop, .no-print { display: none !important; }
+            .main-area { padding-left: 0 !important; }
             .content { padding: 0; max-width: 100%; }
             .card { border: 0; box-shadow: none; }
         }
