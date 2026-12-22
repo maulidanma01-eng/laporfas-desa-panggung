@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -80,6 +81,11 @@ class Pengaduan extends Model
     public function rt(): BelongsTo
     {
         return $this->belongsTo(Rt::class);
+    }
+
+    public function logVerifikasis(): HasMany
+    {
+        return $this->hasMany(LogVerifikasi::class)->orderBy('created_at')->orderBy('id');
     }
 
     public function scopeOwnedByWarga(Builder $query, User $user): Builder

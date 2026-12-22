@@ -98,7 +98,7 @@ class PengaduanController extends Controller
             abort(403, 'Anda tidak berhak melihat laporan ini.');
         }
 
-        $pengaduan->load(['jenisFasilitas', 'fasilitas', 'rt.dusun']);
+        $pengaduan->load(['jenisFasilitas', 'fasilitas', 'rt.dusun', 'logVerifikasis.user']);
 
         return view('warga.pengaduan.show', compact('pengaduan'));
     }

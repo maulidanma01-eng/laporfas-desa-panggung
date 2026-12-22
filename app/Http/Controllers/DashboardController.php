@@ -37,17 +37,58 @@ class DashboardController extends Controller
 
     public function rt(Request $request): View
     {
-        return $this->renderStub($request, 'Dashboard Ketua RT');
+        $user = $request->user();
+        $baseQuery = Pengaduan::where('rt_id', $user->rt_id);
+
+        return view('rt.dashboard', [
+            'title' => 'Dashboard Ketua RT',
+            'user' => $user,
+            'antreanCount' => (clone $baseQuery)->whereIn('status', ['diterima', 'verifikasi_rt'])->count(),
+            'diteruskanCount' => (clone $baseQuery)->whereNotIn('status', ['diterima', 'verifikasi_rt', 'ditolak'])->count(),
+            'ditolakCount' => (clone $baseQuery)->where('status', 'ditolak')->count(),
+            'antreanTerbaru' => (clone $baseQuery)->with(['jenisFasilitas', 'rt.dusun'])
+                ->whereIn('status', ['diterima', 'verifikasi_rt'])
+                ->latest()
+                ->limit(5)
+                ->get(),
+        ]);
     }
 
     public function kadus(Request $request): View
     {
-        return $this->renderStub($request, 'Dashboard Kepala Dusun');
+        $user = $request->user();
+        $baseQuery = Pengaduan::whereHas('rt', fn ($q) => $q->where('dusun_id', $user->dusun_id));
+
+        return view('kadus.dashboard', [
+            'title' => 'Dashboard Kepala Dusun',
+            'user' => $user,
+            'antreanCount' => (clone $baseQuery)->where('status', 'verifikasi_kadus')->count(),
+            'terverifikasiCount' => (clone $baseQuery)->whereIn('status', ['terverifikasi', 'diproses', 'selesai'])->count(),
+            'ditolakCount' => (clone $baseQuery)->where('status', 'ditolak')->count(),
+            'antreanTerbaru' => (clone $baseQuery)->with(['jenisFasilitas', 'rt.dusun'])
+                ->where('status', 'verifikasi_kadus')
+                ->latest()
+                ->limit(5)
+                ->get(),
+        ]);
     }
 
     public function kades(Request $request): View
     {
-        return $this->renderStub($request, 'Dashboard Kepala Desa');
+        $user = $request->user();
+
+        return view('kades.dashboard', [
+            'title' => 'Dashboard Kepala Desa',
+            'user' => $user,
+            'terverifikasiCount' => Pengaduan::where('status', 'terverifikasi')->count(),
+            'diprosesCount' => Pengaduan::where('status', 'diproses')->count(),
+            'selesaiCount' => Pengaduan::where('status', 'selesai')->count(),
+            'antreanTerbaru' => Pengaduan::with(['jenisFasilitas', 'rt.dusun'])
+                ->whereIn('status', ['terverifikasi', 'diproses'])
+                ->latest()
+                ->limit(5)
+                ->get(),
+        ]);
     }
 
     public function admin(Request $request): View

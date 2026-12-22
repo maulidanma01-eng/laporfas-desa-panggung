@@ -2,8 +2,12 @@
 
 use App\Http\Controllers\Admin\FasilitasController;
 use App\Http\Controllers\Admin\JenisFasilitasController;
+use App\Http\Controllers\Admin\PengaduanController as AdminPengaduanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Kades\PenangananController as KadesPenangananController;
+use App\Http\Controllers\Kadus\VerifikasiController as KadusVerifikasiController;
+use App\Http\Controllers\Rt\VerifikasiController as RtVerifikasiController;
 use App\Http\Controllers\Warga\PengaduanController as WargaPengaduanController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -33,16 +37,26 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     Route::get('/pengaduan/{pengaduan}', [WargaPengaduanController::class, 'show'])->name('pengaduan.show');
 });
 
-Route::middleware(['auth', 'role:rt'])->group(function (): void {
-    Route::get('/rt/dashboard', [DashboardController::class, 'rt'])->name('rt.dashboard');
+Route::middleware(['auth', 'role:rt'])->prefix('rt')->name('rt.')->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'rt'])->name('dashboard');
+    Route::get('/verifikasi', [RtVerifikasiController::class, 'index'])->name('verifikasi.index');
+    Route::get('/verifikasi/{pengaduan}', [RtVerifikasiController::class, 'show'])->name('verifikasi.show');
+    Route::post('/verifikasi/{pengaduan}', [RtVerifikasiController::class, 'proses'])->name('verifikasi.proses');
 });
 
-Route::middleware(['auth', 'role:kadus'])->group(function (): void {
-    Route::get('/kadus/dashboard', [DashboardController::class, 'kadus'])->name('kadus.dashboard');
+Route::middleware(['auth', 'role:kadus'])->prefix('kadus')->name('kadus.')->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'kadus'])->name('dashboard');
+    Route::get('/verifikasi', [KadusVerifikasiController::class, 'index'])->name('verifikasi.index');
+    Route::get('/verifikasi/{pengaduan}', [KadusVerifikasiController::class, 'show'])->name('verifikasi.show');
+    Route::post('/verifikasi/{pengaduan}', [KadusVerifikasiController::class, 'proses'])->name('verifikasi.proses');
 });
 
-Route::middleware(['auth', 'role:kades'])->group(function (): void {
-    Route::get('/kades/dashboard', [DashboardController::class, 'kades'])->name('kades.dashboard');
+Route::middleware(['auth', 'role:kades'])->prefix('kades')->name('kades.')->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'kades'])->name('dashboard');
+    Route::get('/penanganan', [KadesPenangananController::class, 'index'])->name('penanganan.index');
+    Route::get('/monitoring', [KadesPenangananController::class, 'monitoring'])->name('monitoring.index');
+    Route::get('/penanganan/{pengaduan}', [KadesPenangananController::class, 'show'])->name('penanganan.show');
+    Route::post('/penanganan/{pengaduan}', [KadesPenangananController::class, 'proses'])->name('penanganan.proses');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function (): void {
@@ -57,4 +71,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('fasilitas', FasilitasController::class)
         ->parameters(['fasilitas' => 'fasilitas'])
         ->except(['show']);
+
+    Route::get('/pengaduan', [AdminPengaduanController::class, 'index'])->name('pengaduan.index');
+    Route::get('/pengaduan/{pengaduan}', [AdminPengaduanController::class, 'show'])->name('pengaduan.show');
 });
