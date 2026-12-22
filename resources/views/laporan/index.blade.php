@@ -1,25 +1,22 @@
 @extends('layouts.app')
 
 @section('title', 'Laporan & Ekspor')
+@section('breadcrumb', 'MANAJEMEN / LAPORAN & EKSPOR')
+
+@section('header_actions')
+    <a href="{{ route('laporan.csv', request()->query()) }}" class="btn btn-primary btn-sm">Ekspor CSV</a>
+    <a href="{{ route('laporan.cetak', request()->query()) }}" target="_blank" class="btn btn-forest btn-sm">Tampilan Cetak / PDF</a>
+@endsection
 
 @section('content')
-    <div class="card">
-        <div class="flex-between">
-            <div>
-                <h1 style="margin-bottom: 0.25rem;">Laporan &amp; Ekspor Pengaduan Fasilitas</h1>
-                <p style="margin: 0; color: #475569; font-size: 0.9rem;">
-                    Saring laporan berdasarkan jenis fasilitas, dusun, status, dan rentang tanggal untuk ekspor CSV atau cetak.
-                </p>
-            </div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <a href="{{ route('laporan.csv', request()->query()) }}" class="btn btn-primary btn-sm">Ekspor CSV</a>
-                <a href="{{ route('laporan.cetak', request()->query()) }}" target="_blank" class="btn btn-secondary btn-sm">Tampilan Cetak / PDF</a>
-            </div>
-        </div>
+    <div class="summary-pills">
+        <span class="pill"><span class="pill-dot"></span> Total Data Laporan: {{ $pengaduans->total() }}</span>
+    </div>
 
-        <form method="GET" action="{{ route('laporan.index') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.65rem; margin-bottom: 1rem;">
+    <div class="toolbar">
+        <form method="GET" action="{{ route('laporan.index') }}" class="toolbar-filters">
             <select name="jenis_fasilitas_id">
-                <option value="">-- Semua Jenis Fasilitas --</option>
+                <option value="">-- Semua Jenis --</option>
                 @foreach ($jenisList as $jenis)
                     <option value="{{ $jenis->id }}" @selected(request('jenis_fasilitas_id') == $jenis->id)>{{ $jenis->nama_jenis }}</option>
                 @endforeach
@@ -39,46 +36,53 @@
                 @endforeach
             </select>
 
-            <input type="date" name="tanggal_mulai" value="{{ request('tanggal_mulai') }}" title="Tanggal Mulai" style="padding: 0.45rem; border: 1px solid #cbd5e1; border-radius: 0.4rem;">
-            <input type="date" name="tanggal_selesai" value="{{ request('tanggal_selesai') }}" title="Tanggal Selesai" style="padding: 0.45rem; border: 1px solid #cbd5e1; border-radius: 0.4rem;">
+            <input type="date" name="tanggal_mulai" value="{{ request('tanggal_mulai') }}" title="Tanggal Mulai">
+            <input type="date" name="tanggal_selesai" value="{{ request('tanggal_selesai') }}" title="Tanggal Selesai">
 
-            <div style="display: flex; gap: 0.5rem;">
-                <button type="submit" class="btn btn-primary">Terapkan</button>
-                <a href="{{ route('laporan.index') }}" class="btn btn-secondary">Reset</a>
-            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Terapkan</button>
+            <a href="{{ route('laporan.index') }}" class="btn btn-secondary btn-sm">Reset</a>
         </form>
+    </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Kode Tiket</th>
-                    <th>Tanggal</th>
-                    <th>Pelapor</th>
-                    <th>Wilayah</th>
-                    <th>Jenis Fasilitas</th>
-                    <th>Keparahan</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($pengaduans as $item)
+    <div class="card card-flush">
+        <div class="card-header">
+            <h2>Rekapitulasi Laporan Pengaduan</h2>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
                     <tr>
-                        <td><code>{{ $item->kode_tiket }}</code></td>
-                        <td>{{ $item->created_at->format('d/m/Y') }}</td>
-                        <td>{{ $item->nama_pelapor }}</td>
-                        <td>{{ $item->rt->dusun->nama_dusun ?? '-' }} / RT {{ $item->rt->nomor_rt ?? '-' }}</td>
-                        <td>{{ $item->jenisFasilitas->nama_jenis ?? '-' }}</td>
-                        <td>{{ $item->keparahanLabel() }}</td>
-                        <td><span class="role-badge">{{ $item->statusLabel() }}</span></td>
+                        <th>Kode Tiket</th>
+                        <th>Tanggal</th>
+                        <th>Pelapor</th>
+                        <th>Wilayah</th>
+                        <th>Jenis Fasilitas</th>
+                        <th>Keparahan</th>
+                        <th>Status</th>
                     </tr>
-                @empty
-                    <tr>
-                        <td colspan="7">Tidak ada data pengaduan untuk kriteria filter ini.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @forelse ($pengaduans as $item)
+                        <tr>
+                            <td><code>{{ $item->kode_tiket }}</code></td>
+                            <td class="tabular">{{ $item->created_at->format('d/m/Y') }}</td>
+                            <td>{{ $item->nama_pelapor }}</td>
+                            <td>{{ $item->rt->dusun->nama_dusun ?? '-' }} / RT {{ $item->rt->nomor_rt ?? '-' }}</td>
+                            <td>{{ $item->jenisFasilitas->nama_jenis ?? '-' }}</td>
+                            <td><span class="badge badge-{{ $item->tingkat_keparahan }}">{{ $item->keparahanLabel() }}</span></td>
+                            <td><span class="badge badge-{{ $item->status }}">{{ $item->statusLabel() }}</span></td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7">Tidak ada data pengaduan untuk kriteria filter ini.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-        <div class="pagination">{{ $pengaduans->links() }}</div>
+        @if ($pengaduans->hasPages())
+            <div class="pagination">{{ $pengaduans->links() }}</div>
+        @endif
     </div>
 @endsection

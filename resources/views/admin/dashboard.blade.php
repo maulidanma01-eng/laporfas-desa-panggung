@@ -1,90 +1,72 @@
 @extends('layouts.app')
 
 @section('title', 'Dashboard Admin')
+@section('breadcrumb', 'ADMIN / DASHBOARD')
+
+@section('header_actions')
+    <a href="{{ route('admin.fasilitas.index') }}" class="btn btn-primary btn-sm">Master Fasilitas</a>
+    <a href="{{ route('laporan.index') }}" class="btn btn-forest btn-sm">Laporan &amp; Ekspor</a>
+@endsection
 
 @section('content')
-    <div class="card">
-        <div class="flex-between">
-            <div>
-                <h1 style="margin-bottom: 0.25rem;">Dashboard Admin Desa Panggung</h1>
-                <p style="margin: 0; color: #475569; font-size: 0.9rem;">
-                    Rekapitulasi fasilitas umum, pengaduan masyarakat, dan antrean verifikasi berjenjang.
-                </p>
-            </div>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <a href="{{ route('admin.fasilitas.index') }}" class="btn btn-primary btn-sm">Master Fasilitas</a>
-                <a href="{{ route('admin.users.index') }}" class="btn btn-secondary btn-sm">Kelola Pengguna</a>
-                <a href="{{ route('laporan.index') }}" class="btn btn-secondary btn-sm">Laporan &amp; Ekspor</a>
-            </div>
-        </div>
+    <div class="summary-pills">
+        <span class="pill"><span class="pill-dot"></span> Total Fasilitas: {{ $totalFasilitas }}</span>
+        <span class="pill"><span class="pill-dot emerald"></span> Total Pengaduan: {{ $totalPengaduan }}</span>
+        <span class="pill"><span class="pill-dot"></span> Total Pengguna: {{ $totalPengguna }}</span>
+        <span class="pill"><span class="pill-dot gold"></span> Antrean RT: {{ $antreanRt }}</span>
+        <span class="pill"><span class="pill-dot gold"></span> Antrean Kadus: {{ $antreanKadus }}</span>
+        <span class="pill"><span class="pill-dot danger"></span> Antrean Kades: {{ $antreanKades }}</span>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 1rem; margin-bottom: 1.25rem;">
-        <div class="card" style="margin-bottom: 0;">
-            <div style="font-size: 0.85rem; color: #475569;">Total Fasilitas</div>
-            <div style="font-size: 1.75rem; font-weight: 700;">{{ $totalFasilitas }}</div>
-        </div>
-        <div class="card" style="margin-bottom: 0;">
-            <div style="font-size: 0.85rem; color: #475569;">Total Pengaduan</div>
-            <div style="font-size: 1.75rem; font-weight: 700; color: #0f766e;">{{ $totalPengaduan }}</div>
-        </div>
-        <div class="card" style="margin-bottom: 0;">
-            <div style="font-size: 0.85rem; color: #475569;">Total Pengguna</div>
-            <div style="font-size: 1.75rem; font-weight: 700;">{{ $totalPengguna }}</div>
-        </div>
-        <div class="card" style="margin-bottom: 0;">
-            <div style="font-size: 0.85rem; color: #475569;">Antrean Verifikasi RT</div>
-            <div style="font-size: 1.75rem; font-weight: 700; color: #b45309;">{{ $antreanRt }}</div>
-        </div>
-        <div class="card" style="margin-bottom: 0;">
-            <div style="font-size: 0.85rem; color: #475569;">Antrean Verifikasi Kadus</div>
-            <div style="font-size: 1.75rem; font-weight: 700; color: #b45309;">{{ $antreanKadus }}</div>
-        </div>
-        <div class="card" style="margin-bottom: 0;">
-            <div style="font-size: 0.85rem; color: #475569;">Antrean Penanganan Kades</div>
-            <div style="font-size: 1.75rem; font-weight: 700; color: #0369a1;">{{ $antreanKades }}</div>
-        </div>
-    </div>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
-        <div class="card">
-            <h2>Laporan per Status</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Status</th>
-                        <th>Jumlah</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (\App\Models\Pengaduan::STATUS_LABELS as $key => $label)
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem;">
+        <div class="card card-flush">
+            <div class="card-header">
+                <h2>Laporan per Status</h2>
+                <a href="{{ route('admin.pengaduan.index') }}" class="btn btn-secondary btn-sm">Semua Pengaduan</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
                         <tr>
-                            <td>{{ $label }}</td>
-                            <td><strong>{{ (int) ($statusCounts[$key] ?? 0) }}</strong></td>
+                            <th>Status</th>
+                            <th>Jumlah</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (\App\Models\Pengaduan::STATUS_LABELS as $key => $label)
+                            <tr>
+                                <td><span class="badge badge-{{ $key }}">{{ $label }}</span></td>
+                                <td class="tabular"><strong>{{ (int) ($statusCounts[$key] ?? 0) }}</strong></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <div class="card">
-            <h2>Laporan per Tingkat Keparahan</h2>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tingkat Keparahan</th>
-                        <th>Jumlah</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (\App\Models\Pengaduan::KEPARAHAN_LABELS as $key => $label)
+        <div class="card card-flush">
+            <div class="card-header">
+                <h2>Laporan per Tingkat Keparahan</h2>
+                <a href="{{ route('peta.index') }}" class="btn btn-secondary btn-sm">Peta Kerusakan</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
                         <tr>
-                            <td>{{ $label }}</td>
-                            <td><strong>{{ (int) ($keparahanCounts[$key] ?? 0) }}</strong></td>
+                            <th>Tingkat Keparahan</th>
+                            <th>Jumlah</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (\App\Models\Pengaduan::KEPARAHAN_LABELS as $key => $label)
+                            <tr>
+                                <td><span class="badge badge-{{ $key }}">{{ $label }}</span></td>
+                                <td class="tabular"><strong>{{ (int) ($keparahanCounts[$key] ?? 0) }}</strong></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 @endsection
