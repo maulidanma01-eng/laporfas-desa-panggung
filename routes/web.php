@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\FasilitasController;
 use App\Http\Controllers\Admin\JenisFasilitasController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Warga\PengaduanController as WargaPengaduanController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -24,8 +25,12 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware(['auth', 'role:warga'])->group(function (): void {
-    Route::get('/warga/dashboard', [DashboardController::class, 'warga'])->name('warga.dashboard');
+Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->group(function (): void {
+    Route::get('/dashboard', [DashboardController::class, 'warga'])->name('dashboard');
+    Route::get('/pengaduan', [WargaPengaduanController::class, 'index'])->name('pengaduan.index');
+    Route::get('/pengaduan/buat', [WargaPengaduanController::class, 'create'])->name('pengaduan.create');
+    Route::post('/pengaduan', [WargaPengaduanController::class, 'store'])->name('pengaduan.store');
+    Route::get('/pengaduan/{pengaduan}', [WargaPengaduanController::class, 'show'])->name('pengaduan.show');
 });
 
 Route::middleware(['auth', 'role:rt'])->group(function (): void {

@@ -5,8 +5,8 @@
     $menusByRole = [
         'warga' => [
             ['label' => 'Beranda', 'route' => 'warga.dashboard', 'active' => 'warga.dashboard'],
-            ['label' => 'Buat Pengaduan', 'route' => null],
-            ['label' => 'Status Laporan Saya', 'route' => null],
+            ['label' => 'Buat Pengaduan', 'route' => 'warga.pengaduan.create', 'active' => 'warga.pengaduan.create'],
+            ['label' => 'Status Laporan Saya', 'route' => 'warga.pengaduan.index', 'active' => ['warga.pengaduan.index', 'warga.pengaduan.show']],
             ['label' => 'Peta Kerusakan', 'route' => null],
         ],
         'rt' => [
@@ -255,13 +255,14 @@
         .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
         .form-group { margin-bottom: 1rem; }
         label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.3rem; }
-        input[type="text"], input[type="number"], input[type="file"], select {
+        input[type="text"], input[type="number"], input[type="file"], select, textarea {
             width: 100%;
             max-width: 460px;
             padding: 0.5rem 0.65rem;
             border: 1px solid #cbd5e1;
             border-radius: 0.4rem;
             font-size: 0.9rem;
+            font-family: inherit;
         }
         .inline-form { display: inline; }
         .color-dot { display: inline-block; width: 14px; height: 14px; border-radius: 9999px; vertical-align: middle; margin-right: 0.35rem; border: 1px solid rgba(0,0,0,0.15); }
