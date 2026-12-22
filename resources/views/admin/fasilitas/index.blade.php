@@ -1,4 +1,4 @@
-@extends('admin.layout')
+@extends('layouts.app')
 
 @section('title', 'Master Fasilitas')
 
@@ -6,7 +6,10 @@
     <div class="card">
         <div class="flex-between">
             <h1>Master Fasilitas Desa Panggung</h1>
-            <a href="{{ route('admin.fasilitas.create') }}" class="btn btn-primary">+ Tambah Fasilitas</a>
+            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                <a href="{{ route('admin.jenis-fasilitas.index') }}" class="btn btn-secondary">Jenis Fasilitas</a>
+                <a href="{{ route('admin.fasilitas.create') }}" class="btn btn-primary">+ Tambah Fasilitas</a>
+            </div>
         </div>
 
         <form method="GET" action="{{ route('admin.fasilitas.index') }}" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
