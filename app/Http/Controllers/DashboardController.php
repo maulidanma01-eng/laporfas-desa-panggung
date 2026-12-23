@@ -95,25 +95,68 @@ class DashboardController extends Controller
 
     public function admin(Request $request): View
     {
-        $statusCounts = Pengaduan::selectRaw('status, count(*) as total')
+        $periode = $request->string('periode', 'all')->toString();
+        if (! in_array($periode, ['all', '30d', '6m'], true)) {
+            $periode = 'all';
+        }
+
+        $baseQuery = Pengaduan::query();
+        if ($periode === '30d') {
+            $baseQuery->where('created_at', '>=', now()->subDays(30));
+        } elseif ($periode === '6m') {
+            $baseQuery->where('created_at', '>=', now()->subMonths(6));
+        }
+
+        $statusCounts = (clone $baseQuery)
+            ->selectRaw('status, count(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
-        $keparahanCounts = Pengaduan::selectRaw('tingkat_keparahan, count(*) as total')
+        $keparahanCounts = (clone $baseQuery)
+            ->selectRaw('tingkat_keparahan, count(*) as total')
             ->groupBy('tingkat_keparahan')
             ->pluck('total', 'tingkat_keparahan');
 
+        $totalPengaduan = (clone $baseQuery)->count();
+        $terverifikasiDiproses = (int) ($statusCounts['terverifikasi'] ?? 0) + (int) ($statusCounts['diproses'] ?? 0);
+        $selesaiCount = (int) ($statusCounts['selesai'] ?? 0);
+
+        $startMonth = now()->startOfMonth()->subMonths(5);
+        $groupedByMonth = Pengaduan::where('created_at', '>=', $startMonth)
+            ->get(['id', 'created_at'])
+            ->groupBy(fn (Pengaduan $item) => $item->created_at->format('Y-m'));
+
+        $monthlyTrend = [];
+        for ($i = 0; $i < 6; $i++) {
+            $month = $startMonth->copy()->addMonths($i);
+            $key = $month->format('Y-m');
+            $monthlyTrend[] = [
+                'label' => $month->translatedFormat('M Y'),
+                'count' => isset($groupedByMonth[$key]) ? $groupedByMonth[$key]->count() : 0,
+            ];
+        }
+
+        $recentPengaduans = (clone $baseQuery)
+            ->with(['jenisFasilitas', 'rt.dusun'])
+            ->latest()
+            ->limit(5)
+            ->get();
+
         return view('admin.dashboard', [
-            'title' => 'Dashboard Admin',
+            'title' => 'Dashboard',
             'user' => $request->user(),
+            'periode' => $periode,
             'totalFasilitas' => Fasilitas::count(),
-            'totalPengaduan' => Pengaduan::count(),
-            'totalPengguna' => User::count(),
+            'totalPengaduan' => $totalPengaduan,
+            'terverifikasiDiproses' => $terverifikasiDiproses,
+            'selesaiCount' => $selesaiCount,
             'statusCounts' => $statusCounts,
             'keparahanCounts' => $keparahanCounts,
             'antreanRt' => (int) ($statusCounts['diterima'] ?? 0) + (int) ($statusCounts['verifikasi_rt'] ?? 0),
             'antreanKadus' => (int) ($statusCounts['verifikasi_kadus'] ?? 0),
-            'antreanKades' => (int) ($statusCounts['terverifikasi'] ?? 0) + (int) ($statusCounts['diproses'] ?? 0),
+            'antreanKades' => $terverifikasiDiproses,
+            'monthlyTrend' => $monthlyTrend,
+            'recentPengaduans' => $recentPengaduans,
         ]);
     }
 }
