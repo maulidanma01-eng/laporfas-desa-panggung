@@ -17,7 +17,9 @@ class FasilitasController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Fasilitas::with(['jenisFasilitas', 'rt.dusun'])->latest();
+        $query = Fasilitas::with(['jenisFasilitas', 'rt.dusun'])
+            ->withCount('pengaduans')
+            ->latest();
 
         if ($request->filled('jenis_fasilitas_id')) {
             $query->where('jenis_fasilitas_id', $request->integer('jenis_fasilitas_id'));
@@ -114,8 +116,8 @@ class FasilitasController extends Controller
                 '01',
                 'DSN-01',
                 'Jl. Utama Desa Panggung RT 01',
-                '-3.8123450',
-                '114.7654320',
+                number_format((float) config('laporfas.map_center.lat', -3.7600218), 7, '.', ''),
+                number_format((float) config('laporfas.map_center.lng', 114.7669410), 7, '.', ''),
                 'Baik',
             ]);
             fclose($handle);

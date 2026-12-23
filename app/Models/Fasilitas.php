@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'jenis_fasilitas_id',
@@ -39,5 +40,10 @@ class Fasilitas extends Model
     public function rt(): BelongsTo
     {
         return $this->belongsTo(Rt::class);
+    }
+
+    public function pengaduans(): HasMany
+    {
+        return $this->hasMany(Pengaduan::class);
     }
 }

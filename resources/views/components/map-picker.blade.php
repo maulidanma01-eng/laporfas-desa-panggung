@@ -1,15 +1,21 @@
 @props([
     'latName' => 'latitude',
     'lngName' => 'longitude',
-    'latValue' => '-3.8123450',
-    'lngValue' => '114.7654320',
+    'latValue' => null,
+    'lngValue' => null,
     'required' => true,
-    'defaultCenterLat' => -3.8123450,
-    'defaultCenterLng' => 114.7654320,
+    'defaultCenterLat' => null,
+    'defaultCenterLng' => null,
+    'defaultZoom' => null,
 ])
 
 @php
     $uid = 'mp_' . \Illuminate\Support\Str::random(6);
+    $centerLat = (float) ($defaultCenterLat ?? config('laporfas.map_center.lat', -3.7600218));
+    $centerLng = (float) ($defaultCenterLng ?? config('laporfas.map_center.lng', 114.7669410));
+    $centerZoom = (int) ($defaultZoom ?? config('laporfas.map_center.zoom', 15));
+    $initialLatValue = $latValue ?? number_format($centerLat, 7, '.', '');
+    $initialLngValue = $lngValue ?? number_format($centerLng, 7, '.', '');
 @endphp
 
 @once
@@ -64,7 +70,7 @@
                 type="number"
                 step="0.0000001"
                 name="{{ $latName }}"
-                value="{{ $latValue }}"
+                value="{{ $initialLatValue }}"
                 @if ($required) required @endif
             >
         </div>
@@ -76,7 +82,7 @@
                 type="number"
                 step="0.0000001"
                 name="{{ $lngName }}"
-                value="{{ $lngValue }}"
+                value="{{ $initialLngValue }}"
                 @if ($required) required @endif
             >
         </div>
@@ -92,8 +98,27 @@
         const resetBtn = document.getElementById('{{ $uid }}_reset');
         const fallbackEl = document.getElementById('{{ $uid }}_fallback');
 
-        const defaultLat = {{ (float) $defaultCenterLat }};
-        const defaultLng = {{ (float) $defaultCenterLng }};
+        const defaultLat = {{ $centerLat }};
+        const defaultLng = {{ $centerLng }};
+        const defaultZoom = {{ $centerZoom }};
+
+        function updateInputs(lat, lng) {
+            latInput.value = Number(lat).toFixed(7);
+            lngInput.value = Number(lng).toFixed(7);
+        }
+
+        let map = null;
+        let marker = null;
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+                updateInputs(defaultLat, defaultLng);
+                if (marker && map) {
+                    marker.setLatLng([defaultLat, defaultLng]);
+                    map.setView([defaultLat, defaultLng], defaultZoom);
+                }
+            });
+        }
 
         if (typeof L === 'undefined') {
             if (fallbackEl) fallbackEl.style.display = 'block';
@@ -108,7 +133,7 @@
         const startLat = hasInitial ? initialLat : defaultLat;
         const startLng = hasInitial ? initialLng : defaultLng;
 
-        const map = L.map(mapEl).setView([startLat, startLng], 15);
+        map = L.map(mapEl).setView([startLat, startLng], defaultZoom);
         const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap contributors',
@@ -119,12 +144,7 @@
         });
         tileLayer.addTo(map);
 
-        const marker = L.marker([startLat, startLng], { draggable: true }).addTo(map);
-
-        function updateInputs(lat, lng) {
-            latInput.value = Number(lat).toFixed(7);
-            lngInput.value = Number(lng).toFixed(7);
-        }
+        marker = L.marker([startLat, startLng], { draggable: true }).addTo(map);
 
         map.on('click', function (e) {
             marker.setLatLng(e.latlng);
@@ -147,14 +167,6 @@
 
         latInput.addEventListener('change', syncFromInputs);
         lngInput.addEventListener('change', syncFromInputs);
-
-        if (resetBtn) {
-            resetBtn.addEventListener('click', function () {
-                marker.setLatLng([defaultLat, defaultLng]);
-                map.setView([defaultLat, defaultLng], 15);
-                updateInputs(defaultLat, defaultLng);
-            });
-        }
     })();
 </script>
 @endpush

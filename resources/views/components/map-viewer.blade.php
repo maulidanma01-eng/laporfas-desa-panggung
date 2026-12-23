@@ -160,7 +160,10 @@
             ditolak: '#dc2626',
         };
 
-        const map = L.map(mapEl).setView([-3.8123450, 114.7654320], 14);
+        const map = L.map(mapEl).setView([
+            {{ (float) config('laporfas.map_center.lat', -3.7600218) }},
+            {{ (float) config('laporfas.map_center.lng', 114.7669410) }}
+        ], {{ (int) config('laporfas.map_center.zoom', 15) }});
         const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap contributors',

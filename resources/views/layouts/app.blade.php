@@ -638,6 +638,47 @@
             width: auto;
             min-width: 165px;
         }
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 1rem;
+        }
+        .form-span-full {
+            grid-column: 1 / -1;
+        }
+        .form-grid-2 .form-group,
+        .form-grid-3 .form-group {
+            margin-bottom: 0;
+        }
+        .form-grid-2 input,
+        .form-grid-2 select,
+        .form-grid-2 textarea,
+        .form-grid-3 input,
+        .form-grid-3 select,
+        .form-grid-3 textarea {
+            max-width: 100%;
+        }
+        .form-actions {
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 768px) {
+            .form-grid-2,
+            .form-grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
         .inline-form { display: inline; }
         .color-dot {
             display: inline-block;
