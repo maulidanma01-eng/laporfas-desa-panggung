@@ -160,10 +160,47 @@
             ditolak: '#dc2626',
         };
 
-        const map = L.map(mapEl).setView([
-            {{ (float) config('laporfas.map_center.lat', -3.7600218) }},
-            {{ (float) config('laporfas.map_center.lng', 114.7669410) }}
-        ], {{ (int) config('laporfas.map_center.zoom', 15) }});
+        const centerLat = {{ (float) config('laporfas.map_center.lat', -3.7600218) }};
+        const centerLng = {{ (float) config('laporfas.map_center.lng', 114.7669410) }};
+        const centerZoom = {{ (int) config('laporfas.map_center.zoom', 15) }};
+        const minLat = {{ (float) config('laporfas.map_bounds.min_lat', -3.8300000) }};
+        const maxLat = {{ (float) config('laporfas.map_bounds.max_lat', -3.6900000) }};
+        const minLng = {{ (float) config('laporfas.map_bounds.min_lng', 114.7000000) }};
+        const maxLng = {{ (float) config('laporfas.map_bounds.max_lng', 114.8350000) }};
+        const minZoom = {{ (int) config('laporfas.map_bounds.min_zoom', 13) }};
+        @php
+            $viewerGeoRel = config('laporfas.map_bounds.geojson_path', 'geo/desa-panggung.geojson');
+            $viewerGeoUrl = ($viewerGeoRel && file_exists(public_path($viewerGeoRel))) ? asset($viewerGeoRel) : null;
+        @endphp
+        const geojsonUrl = @json($viewerGeoUrl);
+
+        const areaBounds = L.latLngBounds([minLat, minLng], [maxLat, maxLng]);
+        const map = L.map(mapEl, {
+            maxBounds: areaBounds,
+            maxBoundsViscosity: 0.85,
+            minZoom: minZoom,
+        }).setView([centerLat, centerLng], centerZoom);
+
+        if (geojsonUrl) {
+            fetch(geojsonUrl)
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (geo) {
+                    if (!geo) return;
+                    const layer = L.geoJSON(geo, {
+                        interactive: false,
+                        style: {
+                            color: '#0F5132',
+                            weight: 2,
+                            fillColor: '#10B981',
+                            fillOpacity: 0.06,
+                        },
+                    }).addTo(map);
+                    if (layer.getBounds().isValid()) {
+                        map.setMaxBounds(layer.getBounds().pad(0.15));
+                    }
+                })
+                .catch(function () {});
+        }
         const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             maxZoom: 19,
             attribution: '&copy; OpenStreetMap contributors',

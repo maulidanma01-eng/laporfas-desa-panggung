@@ -276,9 +276,20 @@ class FasilitasController extends Controller
             ],
             'nama_fasilitas' => ['required', 'string', 'max:150'],
             'alamat_lokasi' => ['required', 'string', 'max:255'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'latitude' => [
+                'nullable',
+                'numeric',
+                'between:' . config('laporfas.map_bounds.min_lat', -3.79) . ',' . config('laporfas.map_bounds.max_lat', -3.73),
+            ],
+            'longitude' => [
+                'nullable',
+                'numeric',
+                'between:' . config('laporfas.map_bounds.min_lng', 114.735) . ',' . config('laporfas.map_bounds.max_lng', 114.79),
+            ],
             'kondisi_awal' => ['required', 'string', 'max:50'],
+        ], [
+            'latitude.between' => config('laporfas.map_bounds.strict_bounds_message'),
+            'longitude.between' => config('laporfas.map_bounds.strict_bounds_message'),
         ]);
     }
 }

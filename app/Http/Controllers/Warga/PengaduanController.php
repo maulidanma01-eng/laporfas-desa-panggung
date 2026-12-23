@@ -62,8 +62,19 @@ class PengaduanController extends Controller
             'foto_kerusakan' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'foto_tambahan' => ['nullable', 'array', 'max:4'],
             'foto_tambahan.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
-            'latitude' => ['required', 'numeric', 'between:-90,90'],
-            'longitude' => ['required', 'numeric', 'between:-180,180'],
+            'latitude' => [
+                'required',
+                'numeric',
+                'between:' . config('laporfas.map_bounds.min_lat', -3.79) . ',' . config('laporfas.map_bounds.max_lat', -3.73),
+            ],
+            'longitude' => [
+                'required',
+                'numeric',
+                'between:' . config('laporfas.map_bounds.min_lng', 114.735) . ',' . config('laporfas.map_bounds.max_lng', 114.79),
+            ],
+        ], [
+            'latitude.between' => config('laporfas.map_bounds.strict_bounds_message'),
+            'longitude.between' => config('laporfas.map_bounds.strict_bounds_message'),
         ]);
 
         $fotoPath = $request->file('foto_kerusakan')->store('pengaduan', 'public');

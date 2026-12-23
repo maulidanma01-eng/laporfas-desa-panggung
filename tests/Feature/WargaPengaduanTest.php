@@ -54,8 +54,8 @@ class WargaPengaduanTest extends TestCase
                     base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
                 ),
             ],
-            'latitude' => '-3.8123450',
-            'longitude' => '114.7654320',
+            'latitude' => '-3.7600218',
+            'longitude' => '114.7669410',
         ]);
 
         $pengaduan = Pengaduan::firstOrFail();
@@ -171,8 +171,8 @@ class WargaPengaduanTest extends TestCase
                     'jalan.png',
                     base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
                 ),
-                'latitude' => '-3.8123450',
-                'longitude' => '114.7654320',
+                'latitude' => '-3.7600218',
+                'longitude' => '114.7669410',
             ])
             ->assertSessionHasErrors('rt_id');
     }

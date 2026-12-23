@@ -60,8 +60,8 @@ class MasterFasilitasTest extends TestCase
                 'kode_fasilitas' => 'FAS-PJU-001',
                 'nama_fasilitas' => 'PJU Simpang RT 01',
                 'alamat_lokasi' => 'Jl. Utama Desa Panggung',
-                'latitude' => '-3.8123450',
-                'longitude' => '114.7654320',
+                'latitude' => '-3.7600218',
+                'longitude' => '114.7669410',
                 'kondisi_awal' => 'Baik',
             ])
             ->assertRedirect('/admin/fasilitas');
@@ -76,8 +76,8 @@ class MasterFasilitasTest extends TestCase
                 'kode_fasilitas' => 'FAS-PJU-001',
                 'nama_fasilitas' => 'PJU Simpang RT 01 Updated',
                 'alamat_lokasi' => 'Jl. Utama Desa Panggung',
-                'latitude' => '-3.8123450',
-                'longitude' => '114.7654320',
+                'latitude' => '-3.7600218',
+                'longitude' => '114.7669410',
                 'kondisi_awal' => 'Rusak Ringan',
             ])
             ->assertRedirect('/admin/fasilitas');

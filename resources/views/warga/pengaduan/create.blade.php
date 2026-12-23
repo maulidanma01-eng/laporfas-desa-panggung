@@ -95,7 +95,7 @@
 
                 <div class="form-group form-span-full">
                     <label for="deskripsi">Deskripsi Kerusakan</label>
-                    <textarea id="deskripsi" name="deskripsi" rows="3" required placeholder="Jelaskan kondisi kerusakan dan patokan lokasi...">{{ old('deskripsi') }}</textarea>
+                    <textarea id="deskripsi" name="deskripsi" rows="3" required placeholder="Jelaskan kondisi kerusakan, jumlah titik gangguan, durasi/lama kerusakan (mis. mesin sumur bor mati sejak 3 hari lalu), dan patokan lokasi...">{{ old('deskripsi') }}</textarea>
                 </div>
 
                 <div class="form-group">
