@@ -42,6 +42,13 @@
                 @endforeach
             </select>
 
+            <select name="tingkat_keparahan">
+                <option value="">-- Semua Keparahan --</option>
+                @foreach (\App\Models\Pengaduan::KEPARAHAN_LABELS as $key => $label)
+                    <option value="{{ $key }}" @selected(request('tingkat_keparahan') === $key)>{{ $label }}</option>
+                @endforeach
+            </select>
+
             <button type="submit" class="btn btn-primary btn-sm">Filter</button>
             <a href="{{ route('admin.pengaduan.index') }}" class="btn btn-secondary btn-sm">Reset</a>
         </form>

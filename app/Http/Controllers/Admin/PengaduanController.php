@@ -34,6 +34,10 @@ class PengaduanController extends Controller
             $query->where('status', $request->string('status'));
         }
 
+        if ($request->filled('tingkat_keparahan')) {
+            $query->where('tingkat_keparahan', $request->string('tingkat_keparahan'));
+        }
+
         $pengaduans = $query->paginate(15)->withQueryString();
         $jenisList = JenisFasilitas::orderBy('nama_jenis')->get();
         $dusunList = Dusun::orderBy('nama_dusun')->get();

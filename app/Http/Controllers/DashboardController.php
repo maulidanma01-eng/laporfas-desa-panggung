@@ -121,8 +121,20 @@ class DashboardController extends Controller
         $terverifikasiDiproses = (int) ($statusCounts['terverifikasi'] ?? 0) + (int) ($statusCounts['diproses'] ?? 0);
         $selesaiCount = (int) ($statusCounts['selesai'] ?? 0);
 
+        $terverifikasiDiprosesPct = $totalPengaduan > 0 ? round(($terverifikasiDiproses / $totalPengaduan) * 100, 1) : 0;
+        $selesaiPct = $totalPengaduan > 0 ? round(($selesaiCount / $totalPengaduan) * 100, 1) : 0;
+
+        $pendingStatuses = ['diterima', 'verifikasi_rt', 'verifikasi_kadus', 'terverifikasi', 'diproses'];
+        $agingQuery = (clone $baseQuery)->whereIn('status', $pendingStatuses);
+        $mengendapLebih48Jam = (clone $agingQuery)->where('created_at', '<=', now()->subHours(48))->count();
+        $pendingItems = (clone $agingQuery)->get(['id', 'created_at']);
+        $rataRataHariAntrean = $pendingItems->isNotEmpty()
+            ? round($pendingItems->avg(fn (Pengaduan $item) => $item->created_at->diffInHours(now()) / 24), 1)
+            : 0.0;
+
         $startMonth = now()->startOfMonth()->subMonths(5);
-        $groupedByMonth = Pengaduan::where('created_at', '>=', $startMonth)
+        $groupedByMonth = (clone $baseQuery)
+            ->where('created_at', '>=', $startMonth)
             ->get(['id', 'created_at'])
             ->groupBy(fn (Pengaduan $item) => $item->created_at->format('Y-m'));
 
@@ -136,26 +148,42 @@ class DashboardController extends Controller
             ];
         }
 
+        $bulanIniCount = $monthlyTrend[5]['count'] ?? 0;
+        $bulanLaluCount = $monthlyTrend[4]['count'] ?? 0;
+        $trendDelta = $bulanIniCount - $bulanLaluCount;
+
         $recentPengaduans = (clone $baseQuery)
             ->with(['jenisFasilitas', 'rt.dusun'])
             ->latest()
             ->limit(5)
             ->get();
 
+        $periodeLabels = [
+            'all' => 'Semua Periode',
+            '30d' => '30 Hari Terakhir',
+            '6m' => '6 Bulan Terakhir',
+        ];
+
         return view('admin.dashboard', [
             'title' => 'Dashboard',
             'user' => $request->user(),
             'periode' => $periode,
+            'periodeLabel' => $periodeLabels[$periode],
             'totalFasilitas' => Fasilitas::count(),
             'totalPengaduan' => $totalPengaduan,
             'terverifikasiDiproses' => $terverifikasiDiproses,
+            'terverifikasiDiprosesPct' => $terverifikasiDiprosesPct,
             'selesaiCount' => $selesaiCount,
+            'selesaiPct' => $selesaiPct,
             'statusCounts' => $statusCounts,
             'keparahanCounts' => $keparahanCounts,
             'antreanRt' => (int) ($statusCounts['diterima'] ?? 0) + (int) ($statusCounts['verifikasi_rt'] ?? 0),
             'antreanKadus' => (int) ($statusCounts['verifikasi_kadus'] ?? 0),
             'antreanKades' => $terverifikasiDiproses,
+            'mengendapLebih48Jam' => $mengendapLebih48Jam,
+            'rataRataHariAntrean' => $rataRataHariAntrean,
             'monthlyTrend' => $monthlyTrend,
+            'trendDelta' => $trendDelta,
             'recentPengaduans' => $recentPengaduans,
         ]);
     }
