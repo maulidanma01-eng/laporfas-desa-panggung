@@ -13,10 +13,52 @@ use Illuminate\View\View;
 
 class WilayahController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $activeStatuses = ['diterima', 'verifikasi_rt', 'verifikasi_kadus', 'terverifikasi', 'diproses'];
+
         $dusuns = Dusun::withCount(['rts', 'users'])->orderBy('kode_dusun')->get();
-        $rts = Rt::with('dusun')->withCount(['users', 'fasilitas'])->orderBy('dusun_id')->orderBy('nomor_rt')->get();
+        $activeByDusun = Pengaduan::query()
+            ->join('rts', 'pengaduans.rt_id', '=', 'rts.id')
+            ->whereIn('pengaduans.status', $activeStatuses)
+            ->selectRaw('rts.dusun_id, count(*) as total')
+            ->groupBy('rts.dusun_id')
+            ->pluck('total', 'rts.dusun_id');
+
+        $dusuns->each(function (Dusun $dusun) use ($activeByDusun): void {
+            $dusun->setAttribute('pengaduan_aktif_count', (int) ($activeByDusun[$dusun->id] ?? 0));
+        });
+
+        $rtQuery = Rt::with('dusun')
+            ->withCount([
+                'users',
+                'fasilitas',
+                'users as rt_accounts_count' => fn ($q) => $q->where('role', 'rt'),
+            ])
+            ->orderBy('dusun_id')
+            ->orderBy('nomor_rt');
+
+        if ($request->filled('dusun_id')) {
+            $rtQuery->where('dusun_id', $request->integer('dusun_id'));
+        }
+
+        if ($request->filled('q')) {
+            $q = trim((string) $request->input('q'));
+            $rtQuery->where(function ($sub) use ($q): void {
+                $sub->where('nomor_rt', 'like', "%{$q}%")
+                    ->orWhere('nama_ketua_rt', 'like', "%{$q}%");
+            });
+        }
+
+        $rts = $rtQuery->get();
+        $pengaduanByRt = Pengaduan::query()
+            ->selectRaw('rt_id, count(*) as total')
+            ->groupBy('rt_id')
+            ->pluck('total', 'rt_id');
+
+        $rts->each(function (Rt $rt) use ($pengaduanByRt): void {
+            $rt->setAttribute('pengaduans_count', (int) ($pengaduanByRt[$rt->id] ?? 0));
+        });
 
         return view('admin.wilayah.index', compact('dusuns', 'rts'));
     }

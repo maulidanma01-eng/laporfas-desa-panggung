@@ -19,6 +19,7 @@
                     <tr>
                         <th>Kode Tiket</th>
                         <th>Jenis Fasilitas</th>
+                        <th>Fasilitas Terdaftar</th>
                         <th>Wilayah</th>
                         <th>Keparahan</th>
                         <th>Status</th>
@@ -30,12 +31,8 @@
                     @forelse ($pengaduans as $item)
                         <tr>
                             <td><code>{{ $item->kode_tiket }}</code></td>
-                            <td>
-                                <strong>{{ $item->jenisFasilitas->nama_jenis ?? '-' }}</strong>
-                                @if ($item->fasilitas)
-                                    <br><small style="color: #52635A;">{{ $item->fasilitas->nama_fasilitas }}</small>
-                                @endif
-                            </td>
+                            <td><strong>{{ $item->jenisFasilitas->nama_jenis ?? '-' }}</strong></td>
+                            <td>{{ $item->fasilitas->nama_fasilitas ?? '-' }}</td>
                             <td>{{ $item->rt->dusun->nama_dusun ?? '-' }} / RT {{ $item->rt->nomor_rt ?? '-' }}</td>
                             <td><span class="badge badge-{{ $item->tingkat_keparahan }}">{{ $item->keparahanLabel() }}</span></td>
                             <td><span class="badge badge-{{ $item->status }}">{{ $item->statusLabel() }}</span></td>
@@ -44,7 +41,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">Belum ada laporan pengaduan yang Anda kirim.</td>
+                            <td colspan="8">Belum ada laporan pengaduan yang Anda kirim.</td>
                         </tr>
                     @endforelse
                 </tbody>

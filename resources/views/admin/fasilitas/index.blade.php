@@ -47,6 +47,7 @@
                     <tr>
                         <th>Kode</th>
                         <th>Nama Fasilitas</th>
+                        <th>Alamat Lokasi</th>
                         <th>Jenis</th>
                         <th>Wilayah (Dusun / RT)</th>
                         <th>Kondisi Awal</th>
@@ -58,21 +59,19 @@
                     @forelse ($fasilitas as $item)
                         <tr>
                             <td><code>{{ $item->kode_fasilitas }}</code></td>
-                            <td>
-                                <strong>{{ $item->nama_fasilitas }}</strong><br>
-                                <small style="color: #52635A;">{{ $item->alamat_lokasi }}</small>
-                            </td>
+                            <td><strong>{{ $item->nama_fasilitas }}</strong></td>
+                            <td>{{ $item->alamat_lokasi }}</td>
                             <td>{{ $item->jenisFasilitas->nama_jenis ?? '-' }}</td>
                             <td>{{ $item->rt->dusun->nama_dusun ?? '-' }} / RT {{ $item->rt->nomor_rt ?? '-' }}</td>
                             <td><span class="badge badge-active">{{ $item->kondisi_awal }}</span></td>
                             <td class="tabular">
                                 @if ($item->latitude && $item->longitude)
-                                    <small>{{ $item->latitude }}, {{ $item->longitude }}</small>
+                                    {{ $item->latitude }}, {{ $item->longitude }}
                                 @else
-                                    <small style="color: #94a3b8;">Belum diisi</small>
+                                    <span style="color: #94a3b8;">Belum diisi</span>
                                 @endif
                             </td>
-                            <td>
+                            <td style="white-space: nowrap;">
                                 <a href="{{ route('admin.fasilitas.edit', $item) }}" class="btn btn-secondary btn-sm">Edit</a>
                                 <form method="POST" action="{{ route('admin.fasilitas.destroy', $item) }}" class="inline-form" onsubmit="return confirm('Hapus data fasilitas ini?')">
                                     @csrf
@@ -83,7 +82,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7">Belum ada data fasilitas.</td>
+                            <td colspan="8">Belum ada data fasilitas.</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -105,7 +105,7 @@
     <title>@yield('title', $title ?? 'Dashboard') - LaporFas Desa Panggung</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     @stack('styles')
     <style>
         :root {
@@ -137,21 +137,23 @@
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             background: var(--bg-canvas);
             color: var(--text);
+            font-size: 0.875rem;
             line-height: 1.5;
             -webkit-font-smoothing: antialiased;
         }
-        h1, h2, h3, .brand-title {
-            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+        h1, h2, h3, .brand-title, button, input, select, textarea {
+            font-family: inherit;
         }
         code, .tabular {
             font-variant-numeric: tabular-nums;
         }
         code {
+            font-family: inherit;
             background: #EFF5F2;
             color: #065F46;
-            padding: 0.15rem 0.4rem;
+            padding: 0.16rem 0.45rem;
             border-radius: 0.3rem;
-            font-size: 0.84rem;
+            font-size: inherit;
             font-weight: 600;
         }
         .app-shell {
