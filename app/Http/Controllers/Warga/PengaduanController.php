@@ -29,16 +29,13 @@ class PengaduanController extends Controller
         $user = $request->user();
         $jenisList = JenisFasilitas::orderBy('nama_jenis')->get();
 
-        $rtQuery = Rt::with('dusun')->orderBy('dusun_id')->orderBy('nomor_rt');
-        $fasilitasQuery = Fasilitas::with('jenisFasilitas')->orderBy('nama_fasilitas');
-
-        if ($user->rt_id) {
-            $rtQuery->where('id', $user->rt_id);
-            $fasilitasQuery->where('rt_id', $user->rt_id);
-        }
-
-        $rtList = $rtQuery->get();
-        $fasilitasList = $fasilitasQuery->get();
+        $rtList = Rt::with('dusun')
+            ->orderBy('dusun_id')
+            ->orderBy('nomor_rt')
+            ->get();
+        $fasilitasList = Fasilitas::with(['jenisFasilitas', 'rt.dusun'])
+            ->orderBy('nama_fasilitas')
+            ->get();
 
         return view('warga.pengaduan.create', compact('user', 'jenisList', 'rtList', 'fasilitasList'));
     }
@@ -60,13 +57,23 @@ class PengaduanController extends Controller
             'jenis_fasilitas_id' => ['required', 'exists:jenis_fasilitas,id'],
             'fasilitas_id' => ['nullable', 'exists:fasilitas,id'],
             'tingkat_keparahan' => ['required', Rule::in(['ringan', 'sedang', 'berat'])],
+            'jumlah_titik' => ['nullable', 'integer', 'min:1', 'max:999'],
             'deskripsi' => ['required', 'string', 'min:10', 'max:2000'],
             'foto_kerusakan' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'foto_tambahan' => ['nullable', 'array', 'max:4'],
+            'foto_tambahan.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
         $fotoPath = $request->file('foto_kerusakan')->store('pengaduan', 'public');
+
+        $fotoTambahanPaths = [];
+        if ($request->hasFile('foto_tambahan')) {
+            foreach ($request->file('foto_tambahan') as $extraFile) {
+                $fotoTambahanPaths[] = $extraFile->store('pengaduan', 'public');
+            }
+        }
 
         $pengaduan = Pengaduan::create([
             'kode_tiket' => Pengaduan::generateKodeTiket(),
@@ -78,8 +85,10 @@ class PengaduanController extends Controller
             'jenis_fasilitas_id' => $validated['jenis_fasilitas_id'],
             'fasilitas_id' => $validated['fasilitas_id'] ?? null,
             'tingkat_keparahan' => $validated['tingkat_keparahan'],
+            'jumlah_titik' => (int) ($validated['jumlah_titik'] ?? 1),
             'deskripsi' => $validated['deskripsi'],
             'foto_kerusakan' => $fotoPath,
+            'foto_tambahan' => $fotoTambahanPaths !== [] ? $fotoTambahanPaths : null,
             'latitude' => $validated['latitude'],
             'longitude' => $validated['longitude'],
             'status' => 'diterima',

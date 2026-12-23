@@ -66,8 +66,14 @@
                     <select id="fasilitas_id" name="fasilitas_id">
                         <option value="">-- Pilih jika sudah terdaftar --</option>
                         @foreach ($fasilitasList as $fasilitas)
-                            <option value="{{ $fasilitas->id }}" @selected(old('fasilitas_id') == $fasilitas->id)>
-                                {{ $fasilitas->kode_fasilitas }} — {{ $fasilitas->nama_fasilitas }}
+                            <option
+                                value="{{ $fasilitas->id }}"
+                                data-jenis-id="{{ $fasilitas->jenis_fasilitas_id }}"
+                                data-lat="{{ $fasilitas->latitude }}"
+                                data-lng="{{ $fasilitas->longitude }}"
+                                @selected(old('fasilitas_id') == $fasilitas->id)
+                            >
+                                {{ $fasilitas->kode_fasilitas }} — {{ $fasilitas->nama_fasilitas }} ({{ $fasilitas->rt?->dusun?->nama_dusun ?? '-' }} / RT {{ $fasilitas->rt?->nomor_rt ?? '-' }})
                             </option>
                         @endforeach
                     </select>
@@ -82,14 +88,24 @@
                     </select>
                 </div>
 
+                <div class="form-group">
+                    <label for="jumlah_titik">Jumlah Titik Kerusakan (Opsional)</label>
+                    <input id="jumlah_titik" type="number" name="jumlah_titik" min="1" max="999" value="{{ old('jumlah_titik', 1) }}">
+                </div>
+
                 <div class="form-group form-span-full">
                     <label for="deskripsi">Deskripsi Kerusakan</label>
                     <textarea id="deskripsi" name="deskripsi" rows="3" required placeholder="Jelaskan kondisi kerusakan dan patokan lokasi...">{{ old('deskripsi') }}</textarea>
                 </div>
 
-                <div class="form-group form-span-full">
-                    <label for="foto_kerusakan">Foto Kerusakan (JPG, PNG, WEBP, maks. 3MB)</label>
+                <div class="form-group">
+                    <label for="foto_kerusakan">Foto Utama Kerusakan (JPG, PNG, WEBP, maks. 3MB)</label>
                     <input id="foto_kerusakan" type="file" name="foto_kerusakan" accept=".jpg,.jpeg,.png,.webp" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="foto_tambahan">Foto Tambahan (Opsional, maks. 4 foto)</label>
+                    <input id="foto_tambahan" type="file" name="foto_tambahan[]" accept=".jpg,.jpeg,.png,.webp" multiple>
                 </div>
             </div>
         </div>
@@ -113,3 +129,34 @@
         </div>
     </form>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const fasilitasSelect = document.getElementById('fasilitas_id');
+        const jenisSelect = document.getElementById('jenis_fasilitas_id');
+        if (!fasilitasSelect || !jenisSelect) return;
+
+        fasilitasSelect.addEventListener('change', function () {
+            const option = fasilitasSelect.options[fasilitasSelect.selectedIndex];
+            if (!option || !option.value) return;
+
+            const jenisId = option.getAttribute('data-jenis-id');
+            if (jenisId) {
+                jenisSelect.value = jenisId;
+            }
+
+            const lat = option.getAttribute('data-lat');
+            const lng = option.getAttribute('data-lng');
+            const latInput = document.querySelector('input[name="latitude"]');
+            const lngInput = document.querySelector('input[name="longitude"]');
+
+            if (lat && lng && latInput && lngInput) {
+                latInput.value = Number(lat).toFixed(7);
+                lngInput.value = Number(lng).toFixed(7);
+                latInput.dispatchEvent(new Event('change'));
+            }
+        });
+    })();
+</script>
+@endpush

@@ -43,6 +43,16 @@ class JenisFasilitasSeeder extends Seeder
                 'ikon_marker' => 'water',
                 'warna_marker' => '#0891b2',
             ],
+            [
+                'nama_jenis' => 'Pintu Air',
+                'ikon_marker' => 'water-gate',
+                'warna_marker' => '#0f766e',
+            ],
+            [
+                'nama_jenis' => 'Sumur Bor',
+                'ikon_marker' => 'droplet',
+                'warna_marker' => '#059669',
+            ],
         ];
 
         foreach ($jenisList as $jenis) {

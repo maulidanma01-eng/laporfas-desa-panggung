@@ -21,7 +21,9 @@ use Illuminate\Support\Str;
     'rt_id',
     'deskripsi',
     'tingkat_keparahan',
+    'jumlah_titik',
     'foto_kerusakan',
+    'foto_tambahan',
     'latitude',
     'longitude',
     'status',
@@ -58,6 +60,8 @@ class Pengaduan extends Model
     protected function casts(): array
     {
         return [
+            'jumlah_titik' => 'integer',
+            'foto_tambahan' => 'array',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
         ];

@@ -276,7 +276,7 @@
         <div class="card" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
                 <div class="flex-between" style="margin-bottom: 0.9rem;">
-                    <h2 style="margin: 0;">Ringkasan Tingkat Keparahan &amp; Aging Verifikasi</h2>
+                    <h2 style="margin: 0;">Ringkasan Keparahan &amp; Antrean Verifikasi</h2>
                     @if ($beratCount > 0)
                         <a href="{{ route('admin.pengaduan.index', ['tingkat_keparahan' => 'berat']) }}" class="badge badge-berat" style="text-decoration: none;">
                             Prioritas Berat ({{ $beratCount }}) &rarr;

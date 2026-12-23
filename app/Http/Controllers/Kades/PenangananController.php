@@ -21,7 +21,19 @@ class PenangananController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('kades.penanganan.index', compact('pengaduans'));
+        $riwayat = Pengaduan::with(['jenisFasilitas', 'rt.dusun', 'logVerifikasis'])
+            ->where(function ($q): void {
+                $q->where('status', 'selesai')
+                    ->orWhere(function ($sub): void {
+                        $sub->whereNotIn('status', ['terverifikasi', 'diproses'])
+                            ->whereHas('logVerifikasis', fn ($l) => $l->where('role_verifikator', 'kades'));
+                    });
+            })
+            ->latest('updated_at')
+            ->paginate(15, ['*'], 'riwayat_page')
+            ->withQueryString();
+
+        return view('kades.penanganan.index', compact('pengaduans', 'riwayat'));
     }
 
     public function monitoring(Request $request): View

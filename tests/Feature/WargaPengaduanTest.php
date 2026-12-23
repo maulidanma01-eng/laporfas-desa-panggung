@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Dusun;
+use App\Models\Fasilitas;
 use App\Models\JenisFasilitas;
 use App\Models\Pengaduan;
 use App\Models\Rt;
@@ -41,11 +42,18 @@ class WargaPengaduanTest extends TestCase
             'rt_id' => $rt01->id,
             'jenis_fasilitas_id' => $jenis->id,
             'tingkat_keparahan' => 'berat',
+            'jumlah_titik' => 3,
             'deskripsi' => 'Lampu PJU di tikungan mati total sejak tiga hari lalu.',
             'foto_kerusakan' => UploadedFile::fake()->createWithContent(
                 'pju-rusak.png',
                 base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
             ),
+            'foto_tambahan' => [
+                UploadedFile::fake()->createWithContent(
+                    'pju-rusak-2.png',
+                    base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=')
+                ),
+            ],
             'latitude' => '-3.8123450',
             'longitude' => '114.7654320',
         ]);
@@ -54,8 +62,11 @@ class WargaPengaduanTest extends TestCase
 
         $response->assertRedirect("/warga/pengaduan/{$pengaduan->id}");
         $this->assertSame('diterima', $pengaduan->status);
+        $this->assertSame(3, $pengaduan->jumlah_titik);
+        $this->assertCount(1, $pengaduan->foto_tambahan);
         $this->assertStringStartsWith('LPF-', $pengaduan->kode_tiket);
         Storage::disk('public')->assertExists($pengaduan->foto_kerusakan);
+        Storage::disk('public')->assertExists($pengaduan->foto_tambahan[0]);
 
         $this->actingAs($warga)
             ->get('/warga/pengaduan')
@@ -65,7 +76,9 @@ class WargaPengaduanTest extends TestCase
         $this->actingAs($warga)
             ->get("/warga/pengaduan/{$pengaduan->id}")
             ->assertOk()
-            ->assertSee('Laporan Diterima');
+            ->assertSee('Laporan Diterima')
+            ->assertSee('3 titik')
+            ->assertSee('2 foto');
 
         $this->actingAs($warga)
             ->get('/warga/dashboard')
@@ -126,6 +139,23 @@ class WargaPengaduanTest extends TestCase
             ->get('/warga/pengaduan')
             ->assertOk()
             ->assertDontSee('LPF-20261222-TEST');
+
+        // Warga 1 can see village-wide facilities (even in RT 02) in create form dropdown
+        Fasilitas::create([
+            'jenis_fasilitas_id' => $jenis->id,
+            'rt_id' => $rt02->id,
+            'kode_fasilitas' => 'FAS-LAP-BOL',
+            'nama_fasilitas' => 'Lapangan Sepak Bola Desa',
+            'alamat_lokasi' => 'Desa Panggung RT 02',
+            'kondisi_awal' => 'Baik',
+        ]);
+
+        $this->actingAs($warga1)
+            ->get('/warga/pengaduan/buat')
+            ->assertOk()
+            ->assertSee('FAS-LAP-BOL')
+            ->assertSee('RT 01')
+            ->assertSee('RT 02');
 
         // Warga 1 cannot submit pengaduan for RT 02
         $this->actingAs($warga1)

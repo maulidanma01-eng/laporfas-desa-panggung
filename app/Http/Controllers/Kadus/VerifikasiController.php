@@ -24,7 +24,17 @@ class VerifikasiController extends Controller
             ->latest()
             ->paginate(15);
 
-        return view('kadus.verifikasi.index', compact('pengaduans'));
+        $riwayat = Pengaduan::with(['jenisFasilitas', 'rt.dusun', 'logVerifikasis'])
+            ->whereHas('rt', fn ($q) => $q->where('dusun_id', $user->dusun_id))
+            ->where(function ($q): void {
+                $q->whereIn('status', ['terverifikasi', 'diproses', 'selesai'])
+                    ->orWhereHas('logVerifikasis', fn ($l) => $l->where('role_verifikator', 'kadus'));
+            })
+            ->latest('updated_at')
+            ->paginate(15, ['*'], 'riwayat_page')
+            ->withQueryString();
+
+        return view('kadus.verifikasi.index', compact('pengaduans', 'riwayat'));
     }
 
     public function show(Pengaduan $pengaduan): View

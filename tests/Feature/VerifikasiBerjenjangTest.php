@@ -121,6 +121,25 @@ class VerifikasiBerjenjangTest extends TestCase
             ->assertOk()
             ->assertSee('Sudah dicek RT, memang berlubang.')
             ->assertSee('Perbaikan jalan telah selesai.');
+
+        // RT, Kadus, and Kades can still see the processed report in their Riwayat section
+        $this->actingAs($rtUser)
+            ->get('/rt/verifikasi')
+            ->assertOk()
+            ->assertSee('LPF-20261222-FLOW')
+            ->assertSee('Riwayat Diproses');
+
+        $this->actingAs($kadusUser)
+            ->get('/kadus/verifikasi')
+            ->assertOk()
+            ->assertSee('LPF-20261222-FLOW')
+            ->assertSee('Riwayat Diproses');
+
+        $this->actingAs($kadesUser)
+            ->get('/kades/penanganan')
+            ->assertOk()
+            ->assertSee('LPF-20261222-FLOW')
+            ->assertSee('Riwayat Sudah Ditangani');
     }
 
     public function test_wilayah_isolation_and_invalid_status_transitions_are_blocked(): void
